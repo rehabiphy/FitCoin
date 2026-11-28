@@ -24,6 +24,7 @@ import TokenRulesScreen from '../screens/detail/TokenRulesScreen';
 import EditProfileScreen from '../screens/detail/EditProfileScreen';
 import PremiumScreen from '../screens/detail/PremiumScreen';
 import ReferralPromptScreen from '../screens/auth/ReferralPromptScreen';
+import AppUpdatePopup from '../components/AppUpdatePopup';
 
 const Stack = createNativeStackNavigator();
 
@@ -37,6 +38,7 @@ export default function RootNavigator() {
   }
 
   return (
+    <>
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
@@ -79,5 +81,7 @@ export default function RootNavigator() {
         </Stack.Group>
       )}
     </Stack.Navigator>
+    <AppUpdatePopup />
+    </>
   );
 }

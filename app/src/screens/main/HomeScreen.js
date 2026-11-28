@@ -31,8 +31,10 @@ import PremiumCard from '../../components/PremiumCard';
 import PremiumPopup from '../../components/PremiumPopup';
 import { useSteps } from '../../context/StepsContext';
 import { usePremium } from '../../context/PremiumContext';
+import { useAppVersion } from '../../context/AppVersionContext';
 import useApi from '../../hooks/useApi';
-import { activitiesApi, challengesApi, notificationsApi, statsApi } from '../../api/engagementApi';
+import { activitiesApi, bannersApi, challengesApi, notificationsApi, statsApi } from '../../api/engagementApi';
+import HomeBanners from '../../components/HomeBanners';
 import { withVisuals } from '../../constants/activities';
 import Countdown from '../../components/Countdown';
 import { PUSH_RECEIVED_EVENT } from '../../services/push';
@@ -189,10 +191,12 @@ export default function HomeScreen({ navigation }) {
   const { data: challengeData, reload: reloadChallenges } = useApi(() => challengesApi.list('joined'), []);
   const { data: unread, reload: reloadUnread } = useApi(() => notificationsApi.unreadCount().then(d => d.unread), []);
   const { shouldShowPopup, dismissPopup, reload: reloadPremium } = usePremium();
+  const { visible: updatePopupVisible } = useAppVersion();
+  const { data: banners, reload: reloadBanners } = useApi(() => bannersApi.list(), []);
   const refresh = useCallback(async () => {
     await syncNow(); // upload the latest steps first so rewards below are current
-    await Promise.all([reloadStats(), reloadToday(), reloadChallenges(), reloadUnread(), reloadWallet(), reloadPremium()]);
-  }, [syncNow, reloadStats, reloadToday, reloadChallenges, reloadUnread, reloadWallet, reloadPremium]);
+    await Promise.all([reloadStats(), reloadToday(), reloadChallenges(), reloadUnread(), reloadWallet(), reloadPremium(), reloadBanners()]);
+  }, [syncNow, reloadStats, reloadToday, reloadChallenges, reloadUnread, reloadWallet, reloadPremium, reloadBanners]);
   const [popupOpen, setPopupOpen] = useState(false);
   useFocusEffect(
     useCallback(() => {
@@ -205,9 +209,9 @@ export default function HomeScreen({ navigation }) {
     return () => sub.remove();
   }, [reloadUnread]);
 
-  // Upgrade offer once per launch, after Home has settled in
+  // Upgrade offer once per launch, after Home has settled in (suppressed while update popup is visible)
   useEffect(() => {
-    if (!shouldShowPopup) {
+    if (!shouldShowPopup || updatePopupVisible) {
       return undefined;
     }
     const t = setTimeout(() => {
@@ -216,7 +220,7 @@ export default function HomeScreen({ navigation }) {
       }
     }, 1200);
     return () => clearTimeout(t);
-  }, [shouldShowPopup, navigation]);
+  }, [shouldShowPopup, updatePopupVisible, navigation]);
 
   const closePopup = () => {
     setPopupOpen(false);
@@ -253,6 +257,8 @@ export default function HomeScreen({ navigation }) {
       <Animated.View entering={FadeInDown.delay(80).duration(600)}>
         <BalanceCard navigation={navigation} />
       </Animated.View>
+
+      <HomeBanners data={banners} placement="top" navigation={navigation} style={styles.banners} />
 
       <Animated.View entering={FadeInDown.delay(100).duration(600)}>
         <PremiumCard onPress={() => navigation.navigate('Premium')} />
@@ -300,6 +306,8 @@ export default function HomeScreen({ navigation }) {
         </Card>
       </Animated.View>
 
+      <HomeBanners data={banners} placement="bottom" navigation={navigation} style={styles.bannersBottom} />
+
       <SectionHeader title="Active challenges" action="Explore" onAction={() => navigation.navigate('Challenges')} style={styles.section} />
       {challengeData && joined.length === 0 ? (
         <Card onPress={() => navigation.navigate('Challenges')} style={styles.challenge}>
@@ -340,6 +348,8 @@ export default function HomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE },
+  banners: { marginTop: 16 },
+  bannersBottom: { marginTop: 20 },
   flex: { flex: 1 },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   section: { marginTop: 28 },

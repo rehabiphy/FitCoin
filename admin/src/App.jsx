@@ -8,6 +8,8 @@ import Halving from './pages/Halving.jsx';
 import Challenges from './pages/Challenges.jsx';
 import Members from './pages/Members.jsx';
 import Notifications from './pages/Notifications.jsx';
+import AppVersion from './pages/AppVersion.jsx';
+import Banners from './pages/Banners.jsx';
 import logo from './assets/logo-wordmark.png';
 
 const PAGES = [
@@ -18,6 +20,8 @@ const PAGES = [
   { id: 'premium', label: 'Premium', icon: '♛' },
   { id: 'members', label: 'Members', icon: '☺' },
   { id: 'notifications', label: 'Notifications', icon: '✉' },
+  { id: 'banners', label: 'App banners', icon: '▭' },
+  { id: 'appVersion', label: 'App version', icon: '↻' },
 ];
 
 function Toast({ toast }) {
@@ -145,6 +149,8 @@ export default function App() {
         {page === 'premium' && <Premium {...shared} />}
         {page === 'members' && <Members {...shared} />}
         {page === 'notifications' && <Notifications {...shared} />}
+        {page === 'banners' && <Banners notify={notify} />}
+        {page === 'appVersion' && <AppVersion notify={notify} />}
       </main>
       <Toast toast={toast} />
     </div>

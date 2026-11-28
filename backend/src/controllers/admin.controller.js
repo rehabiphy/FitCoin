@@ -15,6 +15,7 @@ import {
 } from '../services/challengeAdmin.service.js';
 import { ACTIVITIES, ACTIVITY_IDS } from '../config/activities.js';
 import { HABIT_GROUPS, HABIT_GROUP_IDS, groupOf } from '../config/rewards.js';
+import { appVersionMeta, defaultAppVersionConfig, getAppVersionConfig, saveAppVersionConfig } from '../services/appVersion.service.js';
 
 // Fixed habit details the panel needs to label its inputs
 const HABITS = ACTIVITY_IDS.map(id => {
@@ -139,4 +140,16 @@ export async function updateChallenge(req, res) {
 /** PATCH /admin/challenges/:id/status — { active?, archived? } */
 export async function setChallengeStatus(req, res) {
   res.json({ success: true, data: { challenge: await setStatus(req.params.id, req.body, req.user) } });
+}
+
+/** GET /admin/app-version */
+export async function getAppVersion(req, res) {
+  const [config, meta] = await Promise.all([getAppVersionConfig(), appVersionMeta()]);
+  res.json({ success: true, data: { config, defaults: defaultAppVersionConfig(), meta } });
+}
+
+/** PUT /admin/app-version */
+export async function updateAppVersion(req, res) {
+  const config = await saveAppVersionConfig(req.body, req.user._id);
+  res.json({ success: true, data: { config, meta: await appVersionMeta() } });
 }

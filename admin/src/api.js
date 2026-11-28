@@ -50,16 +50,18 @@ function saveSession(next) {
 /* ---------- requests ---------- */
 
 async function raw(method, path, { body, token } = {}) {
+  // A file (banner image) is sent as is, with its own type; anything else as JSON
+  const file = typeof Blob !== 'undefined' && body instanceof Blob;
   let res;
   try {
     res = await fetch(`${BASE}${path}`, {
       method,
       headers: {
         Accept: 'application/json',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(file ? { 'Content-Type': body.type } : body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: file ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError({ code: 'NETWORK_ERROR', message: 'Can’t reach the axyio API. Is the backend running?' });
@@ -119,6 +121,9 @@ async function request(method, path, body) {
 
 /* ---------- endpoints ---------- */
 
+/** Full address of a path the API returns, e.g. a banner image (/banners/media/<id>). */
+export const apiUrl = path => (path ? `${BASE}${path}` : null);
+
 export async function login(email, password) {
   const { user, tokens } = await raw('POST', '/auth/login', { body: { email, password } });
   if (user.role !== 'admin') {
@@ -157,4 +162,15 @@ export const api = {
   setChallengeStatus: (id, { active, archived }) => request('PATCH', `/admin/challenges/${id}/status`, { active, archived }),
   notifications: () => request('GET', '/admin/notifications'),
   sendAnnouncement: ({ title, body, audience, route }) => request('POST', '/admin/notifications', { title, body, audience, route }),
+  appVersion: () => request('GET', '/admin/app-version'),
+  // Home-screen banners → { banners, screens }
+  banners: () => request('GET', '/admin/banners'),
+  createBanner: body => request('POST', '/admin/banners', body),
+  updateBanner: (id, body) => request('PUT', `/admin/banners/${id}`, body),
+  setBannerActive: (id, active) => request('PUT', `/admin/banners/${id}/active`, { active }),
+  reorderBanners: (placement, ids) => request('PUT', '/admin/banners/order', { placement, ids }),
+  deleteBanner: id => request('DELETE', `/admin/banners/${id}`),
+  // file: a Blob (image/webp, jpeg or png) → { imageId, image }
+  uploadBannerImage: file => request('POST', '/admin/banners/upload-image', file),
+  saveAppVersion: data => request('PUT', '/admin/app-version', data),
 };

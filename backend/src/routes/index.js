@@ -11,6 +11,8 @@ import notificationRoutes from './notification.routes.js';
 import communityRoutes from './community.routes.js';
 import premiumRoutes from './premium.routes.js';
 import adminRoutes from './admin.routes.js';
+import appVersionRoutes from './appVersion.routes.js';
+import bannerRoutes from './banner.routes.js';
 
 const router = Router();
 
@@ -31,6 +33,8 @@ router.use('/marketplace', marketplaceRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/premium', premiumRoutes);
 router.use('/admin', adminRoutes);
+router.use('/app-version', appVersionRoutes);
+router.use('/banners', bannerRoutes);
 router.use('/', communityRoutes);
 
 export default router;

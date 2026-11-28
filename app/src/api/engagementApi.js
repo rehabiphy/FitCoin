@@ -73,3 +73,8 @@ export const transactionsApi = {
   list: ({ page = 1, limit = 20, group } = {}) => apiClient.get(`/wallet/transactions?${qs({ page, limit, group })}`),
   get: id => apiClient.get(`/wallet/transactions/${id}`),
 };
+
+export const bannersApi = {
+  /** Home-screen banners live now → { top: [...], bottom: [...] }. Public, so no token needed. */
+  list: () => apiClient.get('/banners', { auth: false }),
+};

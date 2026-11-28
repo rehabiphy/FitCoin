@@ -1,4 +1,5 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
+import * as banner from '../controllers/banner.controller.js';
 import * as admin from '../controllers/admin.controller.js';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware.js';
 import { validate, validateQuery } from '../middlewares/validate.middleware.js';
@@ -6,6 +7,7 @@ import { validateParam } from '../middlewares/params.middleware.js';
 import { idParam } from '../validators/engagement.validator.js';
 import {
   announcementSchema,
+  appVersionSchema,
   challengeSchema,
   challengeStatusSchema,
   objectIdParam,
@@ -36,5 +38,16 @@ router.put('/challenges/:id', validateParam('id', objectIdParam), validate(chall
 router.patch('/challenges/:id/status', validateParam('id', objectIdParam), validate(challengeStatusSchema), admin.setChallengeStatus);
 router.get('/notifications', admin.notificationsInfo);
 router.post('/notifications', validate(announcementSchema), admin.sendAnnouncement);
+router.get('/app-version', admin.getAppVersion);
+router.put('/app-version', validate(appVersionSchema), admin.updateAppVersion);
+// Home-screen banners ("App banners")
+const imageBody = express.raw({ type: ['image/webp', 'image/jpeg', 'image/png'], limit: '3mb' });
+router.get('/banners', banner.adminList);
+router.post('/banners', banner.adminCreate);
+router.post('/banners/upload-image', imageBody, banner.adminUploadImage);
+router.put('/banners/order', banner.adminReorder);
+router.put('/banners/:id', banner.adminUpdate);
+router.put('/banners/:id/active', banner.adminSetActive);
+router.delete('/banners/:id', banner.adminRemove);
 
 export default router;

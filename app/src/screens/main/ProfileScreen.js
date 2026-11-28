@@ -16,6 +16,7 @@ import CoinIcon from '../../components/CoinIcon';
 import { avatarColor } from '../../utils/format';
 import { colors, gradients, type } from '../../theme';
 import { MARKETPLACE_ENABLED } from '../../config';
+import { getSyncVersionInfo } from '../../native/AppInfo';
 
 function Row({ icon, color, label, value, onPress, right, last }) {
   return (
@@ -202,7 +203,12 @@ export default function ProfileScreen({ navigation }) {
             last
           />
         </Card>
-        <Text style={styles.version}>axyio v1.0.0</Text>
+        <Text style={styles.version}>
+          {(() => {
+            const v = getSyncVersionInfo();
+            return v.versionName ? `axyio v${v.versionName}${v.versionCode ? ` (${v.versionCode})` : ''}` : 'axyio';
+          })()}
+        </Text>
       </Animated.View>
     </Screen>
   );

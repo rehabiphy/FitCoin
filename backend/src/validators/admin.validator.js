@@ -143,3 +143,32 @@ export const challengeStatusSchema = z
   .refine(s => s.active !== undefined || s.archived !== undefined, { error: 'Nothing to update' });
 
 export const objectIdParam = z.string().regex(/^[a-f0-9]{24}$/i, { error: 'Challenge not found' });
+
+const versionNameRegex = /^\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z.-]+)?$/;
+
+export const appVersionSchema = z.object({
+  android: z.object({
+    versionCode: z
+      .number({ error: 'Enter a versionCode' })
+      .int({ error: 'versionCode must be a whole number' })
+      .min(1, { error: 'versionCode must be at least 1' })
+      .max(2147483647),
+    versionName: z
+      .string({ error: 'Enter a versionName' })
+      .trim()
+      .min(1, { error: 'Enter a versionName' })
+      .max(40)
+      .regex(versionNameRegex, { error: 'Use a version like 1.0.3' }),
+    mandatory: z.boolean(),
+    playStoreUrl: z
+      .string()
+      .trim()
+      .max(300)
+      .refine(
+        u => !u || /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[A-Za-z0-9._]+/.test(u) || /^market:\/\/details\?id=[A-Za-z0-9._]+/.test(u),
+        { error: 'Use a Google Play Store link (https://play.google.com/store/apps/details?id=...)' },
+      )
+      .optional()
+      .default(''),
+  }),
+});
