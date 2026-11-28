@@ -2,6 +2,8 @@ import Challenge from '../models/Challenge.js';
 import Reward from '../models/Reward.js';
 import User, { uniqueReferralCode } from '../models/User.js';
 import AppSetting from '../models/AppSetting.js';
+import DeviceToken from '../models/DeviceToken.js';
+import RefreshToken from '../models/RefreshToken.js';
 import { LEGACY_METRICS } from '../config/challenges.js';
 import { CHALLENGES } from './challenges.js';
 import { MARKET_REWARDS } from './rewards.js';
@@ -81,6 +83,44 @@ async function migrateLegacyTokenName() {
   }
 }
 
+/** { userId -> latest value of `field` } over the given members' rows of a model. */
+async function latestByUser(Model, field, ids) {
+  const rows = await Model.aggregate([{ $match: { user: { $in: ids } } }, { $group: { _id: '$user', at: { $max: '$' + field } } }]);
+  return new Map(rows.map(r => [r._id.toString(), r.at]));
+}
+
+/**
+ * Members who signed up before lastSeenAt was tracked get a best guess: the latest of
+ * their newest session refresh (the app refreshes when it opens), the last time their
+ * phone registered for push (each app launch), their last sign-in and their sign-up.
+ * Runs on every start but only touches members without lastSeenAt, 500 at a time.
+ */
+async function backfillLastSeen() {
+  while (true) {
+    const users = await User.collection
+      .find({ lastSeenAt: { $exists: false } })
+      .project({ lastLoginAt: 1, createdAt: 1 })
+      .limit(500)
+      .toArray();
+    if (!users.length) {
+      return;
+    }
+    const ids = users.map(u => u._id);
+    const [phones, sessions] = await Promise.all([latestByUser(DeviceToken, 'lastSeenAt', ids), latestByUser(RefreshToken, 'createdAt', ids)]);
+    const ops = users.map(u => {
+      const id = u._id.toString();
+      const times = [phones.get(id), sessions.get(id), u.lastLoginAt, u.createdAt]
+        .filter(Boolean)
+        .map(d => new Date(d).getTime())
+        .filter(Number.isFinite);
+      const seen = new Date(times.length ? Math.max(...times) : Date.now());
+      // Only if a real request hasn't set it in the meantime
+      return { updateOne: { filter: { _id: u._id, lastSeenAt: { $exists: false } }, update: { $set: { lastSeenAt: seen } } } };
+    });
+    await User.collection.bulkWrite(ops, { ordered: false });
+  }
+}
+
 /**
  * Makes sure the built-in challenges and marketplace items exist. Runs on every
  * start. Challenges are only inserted when missing (the admin panel owns them
@@ -91,6 +131,7 @@ export async function ensureSeedData() {
   await migrateLegacyChallenges();
   await migrateLegacyReferralCodes();
   await migrateLegacyTokenName();
+  await backfillLastSeen();
   await Promise.all([
     ...CHALLENGES.map(c => Challenge.updateOne({ slug: c.slug }, { $setOnInsert: c }, { upsert: true })),
     ...MARKET_REWARDS.map(({ stock, ...r }) =>

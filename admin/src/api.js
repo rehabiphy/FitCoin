@@ -154,6 +154,12 @@ export const api = {
   undoHalving: fromEra => request('POST', '/admin/halving/undo', { fromEra }),
   users: ({ q = '', premium = 'all', page = 1, limit = 20 } = {}) =>
     request('GET', `/admin/users?${new URLSearchParams({ q, premium, page, limit })}`),
+  // Activity page: { total, active, inactive, active24h, inactive30d, newUsers, premium, inactiveAfterDays }
+  activitySummary: () => request('GET', '/admin/activity/summary'),
+  activity: params => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null));
+    return request('GET', `/admin/activity?${qs}`);
+  },
   grantPremium: (id, days) => request('POST', `/admin/users/${id}/premium`, { days }),
   revokePremium: id => request('DELETE', `/admin/users/${id}/premium`),
   challenges: () => request('GET', '/admin/challenges'),

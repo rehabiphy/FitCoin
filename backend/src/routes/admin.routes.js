@@ -16,6 +16,7 @@ import {
   halvingStepSchema,
   rewardConfigSchema,
   usersQuerySchema,
+  activityQuerySchema,
 } from '../validators/admin.validator.js';
 
 const router = Router();
@@ -29,6 +30,8 @@ router.get('/halving', admin.getHalving);
 router.put('/halving', validate(halvingSettingsSchema), admin.updateHalving);
 router.post('/halving/halve', validate(halvingStepSchema), admin.halveNow);
 router.post('/halving/undo', validate(halvingStepSchema), admin.undoHalve);
+router.get('/activity/summary', admin.activityStats);
+router.get('/activity', validateQuery(activityQuerySchema), admin.activityList);
 router.get('/users', validateQuery(usersQuerySchema), admin.users);
 router.post('/users/:id/premium', validateParam('id', idParam), validate(grantPremiumSchema), admin.grant);
 router.delete('/users/:id/premium', validateParam('id', idParam), admin.revoke);

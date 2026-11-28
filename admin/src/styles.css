@@ -754,3 +754,29 @@ td .input {
     padding: 20px 16px 40px;
   }
 }
+
+/* ---------- activity ---------- */
+
+.stat-btn {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.stat-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.stat-btn.on {
+  border-color: var(--primary);
+}
+
+.card.stat-btn + .card.stat-btn {
+  margin-top: 0;
+}
+
+.filters {
+  flex-wrap: wrap;
+}

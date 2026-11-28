@@ -93,6 +93,8 @@ src/
 | GET    | `/admin/config`      | Admin  | live coin values + premium plan, defaults         |
 | PUT    | `/admin/config`      | Admin  | `dailyCap, habits{id: {perUnit, maxReward, goal}}, premium{…}` |
 | GET    | `/admin/users`       | Admin  | query: `q?, premium = all, premium, free, page, limit` |
+| GET    | `/admin/activity/summary` | Admin | total, active (opened in last 7 days), inactive, active today, away 30+ days, new sign-ups 24 h / 7 d / 30 d, premium active |
+| GET    | `/admin/activity`    | Admin  | query: `q?, status = all, active, inactive, inactiveDays (7+), plan = all, premium, free, joinedFrom?, joinedTo? (ISO), sort = lastSeenDesc, lastSeenAsc, joinedDesc, joinedAsc, streakDesc, page, limit` |
 | POST   | `/admin/users/:id/premium` | Admin | `days` — give or extend premium               |
 | DELETE | `/admin/users/:id/premium` | Admin | end premium now                               |
 

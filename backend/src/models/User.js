@@ -54,6 +54,9 @@ const userSchema = new mongoose.Schema(
     // Bumped to invalidate every outstanding token for this user (e.g. password change)
     tokenVersion: { type: Number, default: 0, select: false },
     lastLoginAt: { type: Date },
+    // Last time the app made a signed-in request (opening the app always does). Members not seen
+    // for INACTIVE_AFTER_DAYS are "inactive" in the admin panel. Updated at most every few minutes.
+    lastSeenAt: { type: Date },
     // Which push notifications the member wants (in-app notifications are always kept).
     // Important app announcements ignore these.
     notificationPrefs: {
@@ -103,6 +106,9 @@ userSchema.index({ premiumUntil: 1 }, { sparse: true });
 // "People who used your code" and badge counts look users up by their referrer
 userSchema.index({ referredBy: 1 }, { sparse: true });
 userSchema.index({ legacyReferralCodes: 1 }, { sparse: true });
+// Admin activity page: active / inactive counts and lists
+userSchema.index({ lastSeenAt: -1 });
+userSchema.index({ createdAt: -1 });
 
 userSchema.virtual('isPremium').get(function isPremium() {
   return !!this.premiumUntil && this.premiumUntil.getTime() > Date.now();

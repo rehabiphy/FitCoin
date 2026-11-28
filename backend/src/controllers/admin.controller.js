@@ -5,6 +5,7 @@ import Challenge from '../models/Challenge.js';
 import User from '../models/User.js';
 import { grantPremium, revokePremium } from '../services/premium.service.js';
 import { getOverview, listUsers, toUserRow } from '../services/admin.service.js';
+import { activitySummary, listActivity } from '../services/activity.admin.service.js';
 import { broadcast, broadcastInfo } from '../services/broadcast.service.js';
 import {
   challengeOptions,
@@ -98,6 +99,16 @@ export async function updateConfig(req, res) {
 /** GET /admin/users?q=&premium=all|premium|free&page=&limit= */
 export async function users(req, res) {
   res.json({ success: true, data: await listUsers(req.validatedQuery) });
+}
+
+/** GET /admin/activity/summary — totals, active / inactive and new sign-up counts */
+export async function activityStats(req, res) {
+  res.json({ success: true, data: await activitySummary() });
+}
+
+/** GET /admin/activity?q=&status=&inactiveDays=&plan=&joinedFrom=&joinedTo=&sort=&page=&limit= */
+export async function activityList(req, res) {
+  res.json({ success: true, data: await listActivity(req.validatedQuery) });
 }
 
 /** POST /admin/users/:id/premium — { days } */

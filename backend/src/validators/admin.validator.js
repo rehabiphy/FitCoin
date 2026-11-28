@@ -53,6 +53,23 @@ export const usersQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 
+// Admin Activity page. Sort names match ACTIVITY_SORTS in activity.admin.service.js
+export const activityQuerySchema = z
+  .object({
+    q: z.string().trim().max(80).optional(),
+    status: z.enum(['all', 'active', 'inactive']).default('all'),
+    // With status=inactive: not seen for at least this many days (never fewer than 7)
+    inactiveDays: z.coerce.number().int().min(1).max(3650).default(7),
+    plan: z.enum(['all', 'premium', 'free']).default('all'),
+    // Sign-up window, as ISO date-times (the panel sends the start/end of the admin's local days)
+    joinedFrom: z.coerce.date({ error: 'Invalid start date' }).optional(),
+    joinedTo: z.coerce.date({ error: 'Invalid end date' }).optional(),
+    sort: z.enum(['lastSeenDesc', 'lastSeenAsc', 'joinedDesc', 'joinedAsc', 'streakDesc']).default('lastSeenDesc'),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(25),
+  })
+  .refine(v => !v.joinedFrom || !v.joinedTo || v.joinedFrom <= v.joinedTo, { error: 'Start date is after the end date', path: ['joinedTo'] });
+
 export const grantPremiumSchema = z.object({
   days: z.number().int().min(1).max(3650),
 });

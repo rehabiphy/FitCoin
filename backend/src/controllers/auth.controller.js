@@ -28,6 +28,7 @@ const requestMeta = req => ({ userAgent: req.get('user-agent'), ip: req.ip });
 async function sendAuth(res, req, user, status = 200, { afterCreate } = {}) {
   const isNew = user.isNew;
   user.lastLoginAt = new Date();
+  user.lastSeenAt = user.lastLoginAt;
   await user.save();
   if (isNew && afterCreate) {
     await afterCreate(user);
@@ -142,6 +143,8 @@ export async function refresh(req, res) {
     await revokeRefreshToken(refreshToken);
     throw ApiError.unauthorized('Account no longer exists', 'INVALID_REFRESH_TOKEN');
   }
+  // The app refreshes its session when it opens after a while, so this counts as being seen
+  User.updateOne({ _id: user._id }, { lastSeenAt: new Date() }, { timestamps: false }).catch(() => {});
 
   res.json({
     success: true,

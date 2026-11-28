@@ -28,7 +28,21 @@ export async function requireAuth(req, res, next) {
 
   req.user = user;
   req.tzOffset = resolveTzOffset(req, user);
+  markSeen(user);
   next();
+}
+
+// Writing on every request would be wasteful; a few minutes' accuracy is plenty for "active in the last 7 days"
+const SEEN_EVERY_MS = 5 * 60 * 1000;
+
+/** Records that this member is using the app (see User.lastSeenAt). Doesn't hold up the request. */
+function markSeen(user) {
+  const now = new Date();
+  if (user.lastSeenAt && now - user.lastSeenAt < SEEN_EVERY_MS) {
+    return;
+  }
+  user.lastSeenAt = now;
+  User.updateOne({ _id: user._id }, { lastSeenAt: now }, { timestamps: false }).catch(() => {});
 }
 
 /**
