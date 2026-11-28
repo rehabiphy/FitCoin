@@ -10,10 +10,15 @@ export const INACTIVE_AFTER_DAYS = 7;
 
 const daysAgo = (now, days) => new Date(now.getTime() - days * DAY);
 const premiumNow = now => ({ premiumUntil: trusted({ $gt: now }) });
-const freeNow = now => ({ $or: trusted([{ premiumUntil: { $exists: false } }, { premiumUntil: null }, { premiumUntil: { $lte: now } }]) });
+// sanitizeFilter looks inside $or / $and lists, so every operator object needs its own trusted()
+const freeNow = now => ({
+  $or: trusted([{ premiumUntil: trusted({ $exists: false }) }, { premiumUntil: null }, { premiumUntil: trusted({ $lte: now }) }]),
+});
 // lastSeenAt is backfilled on start, so a missing value only means "never seen"
 const seenSince = since => ({ lastSeenAt: trusted({ $gte: since }) });
-const notSeenSince = since => ({ $or: trusted([{ lastSeenAt: { $lt: since } }, { lastSeenAt: { $exists: false } }, { lastSeenAt: null }]) });
+const notSeenSince = since => ({
+  $or: trusted([{ lastSeenAt: trusted({ $lt: since }) }, { lastSeenAt: trusted({ $exists: false }) }, { lastSeenAt: null }]),
+});
 
 /** Headline numbers for the Activity page. Not affected by the list filters. */
 export async function activitySummary() {
@@ -81,7 +86,7 @@ export async function listActivity({ q, status, inactiveDays, plan, joinedFrom, 
   const and = [];
   if (q) {
     const re = new RegExp(escapeRegex(q), 'i');
-    and.push({ $or: [{ name: re }, { email: re }, { phone: re }, { referralCode: re }] });
+    and.push({ $or: trusted([{ name: re }, { email: re }, { phone: re }, { referralCode: re }]) });
   }
   if (status === 'active') {
     and.push(seenSince(daysAgo(now, INACTIVE_AFTER_DAYS)));
@@ -94,7 +99,7 @@ export async function listActivity({ q, status, inactiveDays, plan, joinedFrom, 
     and.push(freeNow(now));
   }
   if (joinedFrom || joinedTo) {
-    and.push({ createdAt: { ...(joinedFrom ? { $gte: joinedFrom } : {}), ...(joinedTo ? { $lte: joinedTo } : {}) } });
+    and.push({ createdAt: trusted({ ...(joinedFrom ? { $gte: joinedFrom } : {}), ...(joinedTo ? { $lte: joinedTo } : {}) }) });
   }
   const filter = and.length ? { $and: trusted(and) } : {};
   const [items, total] = await Promise.all([

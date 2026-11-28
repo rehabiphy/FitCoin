@@ -52,7 +52,10 @@ export async function listUsers({ q, premium, page, limit }) {
   if (premium === 'premium') {
     filter.premiumUntil = trusted({ $gt: new Date() });
   } else if (premium === 'free') {
-    filter.$and = trusted([{ $or: [{ premiumUntil: { $exists: false } }, { premiumUntil: null }, { premiumUntil: { $lte: new Date() } }] }]);
+    // sanitizeFilter looks inside $and / $or lists, so each operator object is trusted too
+    filter.$and = trusted([
+      { $or: trusted([{ premiumUntil: trusted({ $exists: false }) }, { premiumUntil: null }, { premiumUntil: trusted({ $lte: new Date() }) }]) },
+    ]);
   }
   const [items, total] = await Promise.all([
     User.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
