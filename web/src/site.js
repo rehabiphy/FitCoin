@@ -20,7 +20,7 @@ export const SITE = {
   packageName: 'com.rehabiphy.axiyo',
   // The live API, used by invite pages to show who sent the invite
   apiUrl: 'https://api.axyio.rehabiphy.com/api/v1',
-  legalUpdated: 'December 1, 2026',
+  legalUpdated: '1 December 2026',
 };
 
 export const TOKEN = 'axyio';
