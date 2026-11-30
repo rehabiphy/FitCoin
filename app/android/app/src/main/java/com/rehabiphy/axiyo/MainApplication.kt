@@ -8,6 +8,7 @@ import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.rehabiphy.axiyo.appinfo.AppInfoPackage
 import com.rehabiphy.axiyo.invite.InstallReferrerPackage
+import com.rehabiphy.axiyo.rides.RideTrackerPackage
 import com.rehabiphy.axiyo.steps.StepCounterPackage
 import com.rehabiphy.axiyo.steps.StepEngine
 
@@ -21,6 +22,7 @@ class MainApplication : Application(), ReactApplication {
           add(StepCounterPackage())
           add(InstallReferrerPackage())
           add(AppInfoPackage())
+          add(RideTrackerPackage())
         },
     )
   }

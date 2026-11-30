@@ -35,7 +35,7 @@ export const ACTIVITIES = {
     rateUnit: 'km',
     rewardMode: 'perUnit',
     unitSize: 1,
-    verified: 'Timed ride',
+    verified: 'Phone location',
     // A ride can't be faster than this on average
     maxSpeedKmh: 45,
     maxSessionMinutes: 600,

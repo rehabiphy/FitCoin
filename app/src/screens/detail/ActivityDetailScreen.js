@@ -27,6 +27,7 @@ import { useSteps } from '../../context/StepsContext';
 import useApi from '../../hooks/useApi';
 import { activitiesApi } from '../../api/engagementApi';
 import { ACTIVITY_VISUALS } from '../../constants/activities';
+import RideTracker from '../../native/RideTracker';
 import { colors, type, TOKEN } from '../../theme';
 
 /** Pulsing orb shown while a live session runs (breathing gets slow 4s in/out). */
@@ -71,7 +72,7 @@ function useElapsed(startedAt) {
 
 const SLEEP_OPTIONS = [6, 7, 7.5, 8, 8.5, 9];
 
-export default function ActivityDetailScreen({ route, navigation }) {
+function HabitScreen({ route, navigation }) {
   const id = route.params?.id || 'walk';
   const visuals = ACTIVITY_VISUALS[id] || ACTIVITY_VISUALS.walk;
   const live = useSteps();
@@ -307,6 +308,15 @@ export default function ActivityDetailScreen({ route, navigation }) {
       </Animated.View>
     </Screen>
   );
+}
+
+export default function ActivityDetailScreen(props) {
+  if (props.route.params?.id === 'cycle' && RideTracker.isSupported) {
+    // Loaded only here: the map needs native code that isn't in every build (iOS, older APKs)
+    const CyclingScreen = require('./CyclingScreen').default;
+    return <CyclingScreen {...props} />;
+  }
+  return <HabitScreen {...props} />;
 }
 
 const EMPTY_WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => ({ day, value: 0 }));

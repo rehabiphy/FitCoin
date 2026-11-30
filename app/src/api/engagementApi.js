@@ -15,8 +15,9 @@ export const activitiesApi = {
   logWater: () => apiClient.post('/activities/water/log'),
   logSleep: hours => apiClient.post('/activities/sleep/log', { hours }),
   startSession: id => apiClient.post(`/activities/${id}/sessions`),
-  /** value: km for cycling, optional minutes otherwise */
-  finishSession: (sessionId, value) => apiClient.post(`/activities/sessions/${sessionId}/finish`, value === undefined ? {} : { value }),
+  /** value: km for cycling, optional minutes otherwise. GPS rides add { path (encoded polyline), durationSeconds }. */
+  finishSession: (sessionId, value, ride) =>
+    apiClient.post(`/activities/sessions/${sessionId}/finish`, value === undefined ? {} : { value, ...ride }),
   cancelSession: sessionId => apiClient.post(`/activities/sessions/${sessionId}/cancel`),
 };
 

@@ -18,6 +18,9 @@ export const habitSelectionSchema = z.object({
 export const finishSessionSchema = z.object({
   // Distance in km for cycling, or minutes actually spent (≤ timed) for others
   value: z.number().min(0).max(1000).optional(),
+  // GPS rides only: the route as an encoded polyline (to check the distance) and the time ridden
+  path: z.string().max(9000).optional(),
+  durationSeconds: z.number().int().min(0).optional(),
 });
 
 export const leaderboardQuerySchema = z.object({

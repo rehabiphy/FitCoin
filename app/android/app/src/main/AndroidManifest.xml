@@ -16,6 +16,13 @@
     <!-- Lets the app ask to be exempt from battery optimisation, which some phones use to kill the step service. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Cycling rides (see java/com/rehabiphy/axiyo/rides): GPS is only used during a ride the member
+         starts, through a "location" foreground service, so background location isn't needed. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
 
     <application
@@ -74,6 +81,17 @@
         android:exported="false"
         android:stopWithTask="false"
         android:foregroundServiceType="health" />
+
+      <meta-data
+        android:name="com.google.android.geo.API_KEY"
+        android:value="${GOOGLE_MAPS_API_KEY}" />
+
+      <service
+        android:name=".rides.RideTrackingService"
+        android:enabled="true"
+        android:exported="false"
+        android:stopWithTask="false"
+        android:foregroundServiceType="location" />
 
       <receiver android:name=".steps.StepHeartbeatReceiver" android:exported="false" />
       <receiver android:name=".steps.MidnightStepReceiver" android:exported="false" />

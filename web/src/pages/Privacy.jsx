@@ -39,7 +39,7 @@ const SECTIONS = [
             <b>Referral code:</b> the code of the friend who invited you, if you enter one.
           </li>
           <li>
-            <b>Habit logs:</b> glasses of water, hours of sleep, reading and breathing sessions, cycling rides and the distance you enter.
+            <b>Habit logs:</b> glasses of water, hours of sleep, reading and breathing sessions, cycling rides with their distance and duration.
           </li>
           <li>
             <b>Your choices:</b> your step goal, the habits you choose to earn from, the challenges you join and the rewards you redeem.
@@ -52,7 +52,13 @@ const SECTIONS = [
         <ul>
           <li>
             <b>Step counts:</b> with your permission (“Physical activity” on Android), the app reads your phone’s step sensor and uploads
-            one total per day. We do not collect your location or GPS route.
+            one total per day. Step counting does not use your location.
+          </li>
+          <li>
+            <b>Location during cycling rides:</b> with your permission, the app uses your precise location to show you on the map and, from
+            when you start a ride until you stop it (also with the screen off), to record your route and measure the distance. The route is
+            sent to our servers once, when you save the ride, to check the distance before axyio is credited. We store the distance and
+            duration, but not the route. Maps are provided by Google Maps, which is subject to Google’s Privacy Policy.
           </li>
           <li>
             <b>Time zone offset:</b> so that “today” means your local day for rewards, streaks and challenges.
@@ -69,7 +75,7 @@ const SECTIONS = [
         <h3>What we don’t collect</h3>
         <p>
           We don’t use advertising SDKs, we don’t track you across other apps or websites, and we don’t collect your contacts, photos,
-          microphone, camera or precise location.
+          microphone or camera. We don’t use your location outside the cycling screen and the rides you record.
         </p>
       </>
     ),
@@ -83,7 +89,10 @@ const SECTIONS = [
           <b>Physical activity:</b> to count your steps with the phone’s built-in step sensor.
         </li>
         <li>
-          <b>Notifications:</b> to show the ongoing step-tracking notification with today’s progress.
+          <b>Precise location:</b> to show the cycling map and record the rides you start. Optional, and only needed for cycling.
+        </li>
+        <li>
+          <b>Notifications:</b> to show the ongoing step-tracking notification with today’s progress, and the ride in progress.
         </li>
         <li>
           <b>Run in the background, start at boot, exact alarms and battery optimisation exemption:</b> so step counting keeps working

@@ -16,6 +16,8 @@ const activitySessionSchema = new mongoose.Schema(
     startMinuteOfDay: { type: Number },
     claimedValue: { type: Number },
     creditedValue: { type: Number, default: 0 },
+    // Cycling: time ridden as measured by the phone. The GPS route itself is never stored.
+    durationSeconds: { type: Number },
   },
   { timestamps: true },
 );

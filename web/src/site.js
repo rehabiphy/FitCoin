@@ -20,7 +20,7 @@ export const SITE = {
   packageName: 'com.rehabiphy.axiyo',
   // The live API, used by invite pages to show who sent the invite
   apiUrl: 'https://api.axyio.rehabiphy.com/api/v1',
-  legalUpdated: '27 October 2026',
+  legalUpdated: 'December 1, 2026',
 };
 
 export const TOKEN = 'axyio';
@@ -43,10 +43,10 @@ export const HABITS = [
     icon: 'Bike',
     color: 'cyan',
     group: 'Movement',
-    how: 'Start a timed ride, finish it and enter the distance. Averages faster than 45 km/h are rejected.',
+    how: 'Start a ride and your phone’s GPS draws the route and measures the distance. Averages faster than 45 km/h are rejected.',
     rate: '5 axyio per km',
     max: 75,
-    verified: 'Timed ride',
+    verified: 'Phone location',
   },
   {
     id: 'water',

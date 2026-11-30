@@ -26,7 +26,7 @@ const ROWS = [
       'One-tap water logging with a daily glass goal',
       'Sleep logged once a day, and the latest entry counts',
       'Guided breathing and focused reading timers',
-      'Timed rides with distance, checked for realistic speed',
+      'GPS rides on a live map, checked for realistic speed',
     ],
     visual: 'habits',
   },

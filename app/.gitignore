@@ -35,6 +35,7 @@ local.properties
 !debug.keystore
 *.jks
 keystore.properties
+maps.properties
 .kotlin/
 
 # node.js

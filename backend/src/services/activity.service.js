@@ -11,6 +11,7 @@ import { baseReward, rateLabel } from './rewardConfig.service.js';
 import { applyMultiplier, rewardContext } from './premium.service.js';
 import { assertHabitActive, canEarnHabit, habitSelectionInfo, setActiveHabits } from './habits.service.js';
 import { groupOf } from '../config/rewards.js';
+import { decodePolyline, routeKm } from '../utils/route.js';
 import { lastDays, localNow, todayKey } from '../utils/dates.js';
 
 const trusted = mongoose.trusted;
@@ -180,9 +181,11 @@ async function findActiveSession(userId, sessionId) {
 /**
  * POST /activities/sessions/:id/finish
  * Minutes come from the server clock. For cycling the app sends the distance,
- * which must be possible in the time the ride took.
+ * which must be possible in the time the ride took. GPS rides also send their
+ * route, and are never credited for more than the route's length (the route is
+ * only used for this check, not stored).
  */
-export async function finishSession(userId, sessionId, { value } = {}) {
+export async function finishSession(userId, sessionId, { value, path, durationSeconds } = {}) {
   const session = await findActiveSession(userId, sessionId);
   const cfg = ACTIVITIES[session.activity];
   const endedAt = new Date();
@@ -197,7 +200,16 @@ export async function finishSession(userId, sessionId, { value } = {}) {
     if (value > maxKm + 0.05) {
       throw ApiError.badRequest('That distance is not possible in the time recorded', 'IMPLAUSIBLE_VALUE');
     }
-    credited = round1(value);
+    let km = value;
+    if (path !== undefined) {
+      const points = decodePolyline(path);
+      if (!points) {
+        throw ApiError.badRequest('The ride’s route is not valid', 'INVALID_ROUTE');
+      }
+      // The app thins out the route before sending it, which cuts corners a little
+      km = Math.min(value, routeKm(points) * 1.15);
+    }
+    credited = round1(km);
   } else {
     // Whole minutes only; the app may report fewer minutes (e.g. paused), never more
     const claimed = typeof value === 'number' ? Math.min(value, minutes) : minutes;
@@ -207,7 +219,14 @@ export async function finishSession(userId, sessionId, { value } = {}) {
   // Claim atomically so a double tap can't finish (and credit) twice
   const claimed = await ActivitySession.findOneAndUpdate(
     { _id: session._id, status: 'active' },
-    { status: 'completed', endedAt, claimedValue: value ?? null, creditedValue: credited },
+    {
+      status: 'completed',
+      endedAt,
+      claimedValue: value ?? null,
+      creditedValue: credited,
+      // Never longer than the server measured
+      ...(durationSeconds === undefined ? {} : { durationSeconds: Math.min(durationSeconds, Math.round(minutes * 60)) }),
+    },
     { returnDocument: 'after' },
   );
   if (!claimed) {
@@ -306,6 +325,19 @@ export async function selectHabits(user, habits, tzOffset) {
   return getToday(user, tzOffset);
 }
 
+/** A member's latest cycling rides, newest first. */
+async function recentRides(userId) {
+  const rides = await ActivitySession.find({ user: userId, activity: 'cycle', status: 'completed', creditedValue: trusted({ $gt: 0 }) })
+    .sort({ startedAt: -1 })
+    .limit(20);
+  return rides.map(r => ({
+    id: r._id.toString(),
+    startedAt: r.startedAt,
+    distanceKm: r.creditedValue,
+    durationSeconds: r.durationSeconds ?? Math.round((r.endedAt - r.startedAt) / 1000),
+  }));
+}
+
 /** One activity: today's numbers plus the last 7 days. */
 export async function getActivity(user, activityId, tzOffset) {
   const cfg = config(activityId);
@@ -327,5 +359,6 @@ export async function getActivity(user, activityId, tzOffset) {
     maxSessionMinutes: cfg.maxSessionMinutes || null,
     history,
     goalDays: history.filter(h => h.value >= item.goal).length,
+    ...(activityId === 'cycle' ? { rides: await recentRides(user._id) } : {}),
   };
 }

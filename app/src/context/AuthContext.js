@@ -4,6 +4,7 @@ import { setSessionExpiredHandler } from '../api/apiClient';
 import { clearSession, getRefreshToken, loadSession, saveSession } from '../services/tokenStorage';
 import { getGoogleIdToken, googleSignOut } from '../services/googleAuth';
 import StepCounter from '../native/StepCounter';
+import RideTracker from '../native/RideTracker';
 import { currentPushToken, registerForPush, stopPush } from '../services/push';
 
 const AuthContext = createContext(null);
@@ -36,6 +37,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setSessionExpiredHandler(() => {
       StepCounter.stopTracking().catch(() => {});
+      RideTracker.clear().catch(() => {});
       stopPush();
       setUser(null);
       setStatus('signedOut');
@@ -103,6 +105,8 @@ export function AuthProvider({ children }) {
     googleSignOut();
     // Stop the step service + notification; the ledger keeps its data
     StepCounter.stopTracking().catch(() => {});
+    // Stop any ride too, so it can't end up in the next account
+    RideTracker.clear().catch(() => {});
     await endSessionLocally();
   }, [endSessionLocally]);
 
