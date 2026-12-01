@@ -85,3 +85,20 @@ export function HalvingNotice({ halving, goTo }) {
     </div>
   );
 }
+
+const DAY = 86400000;
+
+/** Sign-up window as ISO date-times, using the admin's own local days for custom dates. */
+export function joinedRange({ joined, from, to }) {
+  const now = Date.now();
+  const preset = { '24h': 1, '7d': 7, '30d': 30, '90d': 90 }[joined];
+  if (preset) {
+    return { joinedFrom: new Date(now - preset * DAY).toISOString() };
+  }
+  if (joined === 'custom') {
+    const start = from ? new Date(`${from}T00:00:00`) : null;
+    const end = to ? new Date(`${to}T23:59:59.999`) : null;
+    return { ...(start ? { joinedFrom: start.toISOString() } : {}), ...(end ? { joinedTo: end.toISOString() } : {}) };
+  }
+  return {};
+}

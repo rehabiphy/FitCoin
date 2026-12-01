@@ -7,6 +7,7 @@ import Premium from './pages/Premium.jsx';
 import Halving from './pages/Halving.jsx';
 import Challenges from './pages/Challenges.jsx';
 import Members from './pages/Members.jsx';
+import GiveCoins from './pages/GiveCoins.jsx';
 import Activity from './pages/Activity.jsx';
 import Notifications from './pages/Notifications.jsx';
 import AppVersion from './pages/AppVersion.jsx';
@@ -19,6 +20,7 @@ const PAGES = [
   { id: 'challenges', label: 'Challenges', icon: '⚑' },
   { id: 'halving', label: 'Halving', icon: '½' },
   { id: 'premium', label: 'Premium', icon: '♛' },
+  { id: 'giveCoins', label: 'Give coins', icon: '✦' },
   { id: 'activity', label: 'Activity', icon: '◷' },
   { id: 'members', label: 'Members', icon: '☺' },
   { id: 'notifications', label: 'Notifications', icon: '✉' },
@@ -149,6 +151,7 @@ export default function App() {
         {page === 'challenges' && <Challenges {...shared} />}
         {page === 'halving' && <Halving {...shared} />}
         {page === 'premium' && <Premium {...shared} />}
+        {page === 'giveCoins' && <GiveCoins notify={notify} />}
         {page === 'activity' && <Activity />}
         {page === 'members' && <Members {...shared} />}
         {page === 'notifications' && <Notifications {...shared} />}

@@ -6,6 +6,17 @@ import { lastDays, todayKey } from '../utils/dates.js';
 
 const round2 = n => Math.round(n * 100) / 100;
 
+/** What a ledger row adds to the spendable balance (use inside $sum). */
+export const BALANCE_SUM = {
+  $cond: [
+    {
+      $or: [{ $eq: ['$status', 'completed'] }, { $and: [{ $eq: ['$status', 'processing'] }, { $lt: ['$amount', 0] }] }],
+    },
+    '$amount',
+    0,
+  ],
+};
+
 /**
  * Balance and stats, all calculated from the transaction ledger.
  * - balance: completed credits and debits, plus redemptions still processing (already reserved)
@@ -23,20 +34,7 @@ export async function getWalletSummary(userOrId, tzOffset) {
       {
         $group: {
           _id: null,
-          balance: {
-            $sum: {
-              $cond: [
-                {
-                  $or: [
-                    { $eq: ['$status', 'completed'] },
-                    { $and: [{ $eq: ['$status', 'processing'] }, { $lt: ['$amount', 0] }] },
-                  ],
-                },
-                '$amount',
-                0,
-              ],
-            },
-          },
+          balance: { $sum: BALANCE_SUM },
           pending: { $sum: { $cond: [{ $eq: ['$status', 'pending'] }, '$amount', 0] } },
           lifetime: {
             $sum: {
@@ -118,20 +116,7 @@ export async function getBalance(userId) {
     {
       $group: {
         _id: null,
-        balance: {
-          $sum: {
-            $cond: [
-              {
-                $or: [
-                  { $eq: ['$status', 'completed'] },
-                  { $and: [{ $eq: ['$status', 'processing'] }, { $lt: ['$amount', 0] }] },
-                ],
-              },
-              '$amount',
-              0,
-            ],
-          },
-        },
+        balance: { $sum: BALANCE_SUM },
       },
     },
   ]);

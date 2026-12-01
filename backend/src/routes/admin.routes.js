@@ -17,6 +17,10 @@ import {
   rewardConfigSchema,
   usersQuerySchema,
   activityQuerySchema,
+  coinGrantSchema,
+  grantIdParam,
+  grantsQuerySchema,
+  recipientsQuerySchema,
 } from '../validators/admin.validator.js';
 
 const router = Router();
@@ -32,6 +36,12 @@ router.post('/halving/halve', validate(halvingStepSchema), admin.halveNow);
 router.post('/halving/undo', validate(halvingStepSchema), admin.undoHalve);
 router.get('/activity/summary', admin.activityStats);
 router.get('/activity', validateQuery(activityQuerySchema), admin.activityList);
+// Give coins
+router.get('/coins/recipients', validateQuery(recipientsQuerySchema), admin.coinRecipients);
+router.get('/coins/grants', validateQuery(grantsQuerySchema), admin.coinGrants);
+router.post('/coins/grants', validate(coinGrantSchema), admin.giveCoins);
+router.post('/coins/grants/:id/resume', validateParam('id', grantIdParam), admin.resumeCoins);
+router.get('/coins/grants/:id/recipients', validateParam('id', grantIdParam), validateQuery(grantsQuerySchema), admin.coinGrantMembers);
 router.get('/users', validateQuery(usersQuerySchema), admin.users);
 router.post('/users/:id/premium', validateParam('id', idParam), validate(grantPremiumSchema), admin.grant);
 router.delete('/users/:id/premium', validateParam('id', idParam), admin.revoke);

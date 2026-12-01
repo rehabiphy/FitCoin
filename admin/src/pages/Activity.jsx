@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
-import { Loading, fmt, fmtDate } from './common.jsx';
+import { Loading, fmt, fmtDate, joinedRange } from './common.jsx';
 
-const DAY = 86400000;
 const DEFAULT_QUERY = { q: '', status: 'all', inactiveDays: 7, plan: 'all', joined: 'any', from: '', to: '', sort: 'lastSeenDesc', page: 1 };
 
 const pct = (n, total) => (total ? `${Math.round((n / total) * 100)}%` : '0%');
@@ -16,21 +15,6 @@ function ago(days) {
     return 'Today';
   }
   return days === 1 ? 'Yesterday' : `${fmt(days)} days ago`;
-}
-
-/** Sign-up window as ISO date-times, using the admin's own local days for custom dates. */
-function joinedRange({ joined, from, to }) {
-  const now = Date.now();
-  const preset = { '24h': 1, '7d': 7, '30d': 30, '90d': 90 }[joined];
-  if (preset) {
-    return { joinedFrom: new Date(now - preset * DAY).toISOString() };
-  }
-  if (joined === 'custom') {
-    const start = from ? new Date(`${from}T00:00:00`) : null;
-    const end = to ? new Date(`${to}T23:59:59.999`) : null;
-    return { ...(start ? { joinedFrom: start.toISOString() } : {}), ...(end ? { joinedTo: end.toISOString() } : {}) };
-  }
-  return {};
 }
 
 function StatCard({ label, value, hint, color, onClick, on }) {

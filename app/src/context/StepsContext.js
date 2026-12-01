@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Linking, PermissionsAndroid, Platform } from 'react-native';
+import { AppState, DeviceEventEmitter, Linking, PermissionsAndroid, Platform } from 'react-native';
 import StepCounter from '../native/StepCounter';
 import { stepsApi, walletApi } from '../api/stepsApi';
+import { PUSH_RECEIVED_EVENT } from '../services/push';
 import { useAuth } from './AuthContext';
 
 const StepsContext = createContext(null);
@@ -205,6 +206,15 @@ export function StepsProvider({ children }) {
       clearInterval(syncTimer);
     };
   }, [isSignedIn, refreshSteps, syncNow, refreshStatus, loadWallet]);
+
+  // A push arrived while the app is open (e.g. coins given by an admin): show the new balance straight away
+  useEffect(() => {
+    if (!isSignedIn) {
+      return undefined;
+    }
+    const sub = DeviceEventEmitter.addListener(PUSH_RECEIVED_EVENT, loadWallet);
+    return () => sub.remove();
+  }, [isSignedIn, loadWallet]);
 
   // Keep the notification's goal bar in line with the account's goal
   useEffect(() => {

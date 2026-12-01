@@ -101,6 +101,9 @@ export function txView(tx) {
   if (tx.category === 'activity') {
     icon = ACTIVITY_ICONS[tx.activity] || 'Activity';
   }
+  if (tx.gift) {
+    icon = 'Gift';
+  }
   if (tx.type === 'fee') {
     icon = 'Info';
   }

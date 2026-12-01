@@ -95,6 +95,10 @@ src/
 | GET    | `/admin/users`       | Admin  | query: `q?, premium = all, premium, free, page, limit` |
 | GET    | `/admin/activity/summary` | Admin | total, active (opened in last 7 days), inactive, active today, away 30+ days, new sign-ups 24 h / 7 d / 30 d, premium active |
 | GET    | `/admin/activity`    | Admin  | query: `q?, status = all, active, inactive, inactiveDays (7+), plan = all, premium, free, joinedFrom?, joinedTo? (ISO), sort = lastSeenDesc, lastSeenAsc, joinedDesc, joinedAsc, streakDesc, page, limit` |
+| GET    | `/admin/coins/recipients` | Admin | members with balances; `/admin/activity` filters plus `minStreak, maxStreak, minBalance, maxBalance, gifts = any, never, received` |
+| POST   | `/admin/coins/grants` | Admin | `requestId, amount, title, message?, notify, userIds` or `filters + excludeIds`, `expectedCount` — give coins; same `requestId` never pays twice |
+| POST   | `/admin/coins/grants/:id/resume` | Admin | finish a distribution that was cut off |
+| GET    | `/admin/coins/grants` | Admin | distribution history; `/:id/recipients` lists who was paid |
 | POST   | `/admin/users/:id/premium` | Admin | `days` — give or extend premium               |
 | DELETE | `/admin/users/:id/premium` | Admin | end premium now                               |
 

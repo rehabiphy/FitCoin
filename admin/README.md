@@ -37,6 +37,7 @@ Only accounts with the `admin` role can sign in to the panel; every `/admin` API
 | Overview    | Members, premium members, FIT issued in the last 24 h, max daily earnings free vs premium       |
 | Habit coins | Rate, daily max and goal per habit (walking, cycling, water, sleep, reading, breathing), free daily cap |
 | Premium     | On/off, multiplier (2x by default), premium daily cap, price, length, launch pop-up, text      |
+| Give coins  | Filter and select members, give each of them coins, and see the history of everything given |
 | Members     | Search members, give/extend premium for N days, end premium                                     |
 
 Saved values reach the app within ~15 seconds (the API caches them briefly). A day's reward only ever goes up,

@@ -6,6 +6,7 @@ import User from '../models/User.js';
 import { grantPremium, revokePremium } from '../services/premium.service.js';
 import { getOverview, listUsers, toUserRow } from '../services/admin.service.js';
 import { activitySummary, listActivity } from '../services/activity.admin.service.js';
+import { createGrant, grantRecipients, listGrants, listRecipients, resumeGrant } from '../services/coinGrant.service.js';
 import { broadcast, broadcastInfo } from '../services/broadcast.service.js';
 import {
   challengeOptions,
@@ -109,6 +110,31 @@ export async function activityStats(req, res) {
 /** GET /admin/activity?q=&status=&inactiveDays=&plan=&joinedFrom=&joinedTo=&sort=&page=&limit= */
 export async function activityList(req, res) {
   res.json({ success: true, data: await listActivity(req.validatedQuery) });
+}
+
+/** GET /admin/coins/recipients — members to give coins to, with balances */
+export async function coinRecipients(req, res) {
+  res.json({ success: true, data: await listRecipients(req.validatedQuery) });
+}
+
+/** POST /admin/coins/grants — gives coins to picked members or to everyone matching filters */
+export async function giveCoins(req, res) {
+  res.status(201).json({ success: true, data: { grant: await createGrant(req.body, req.user) } });
+}
+
+/** POST /admin/coins/grants/:id/resume — finishes a distribution that was cut off */
+export async function resumeCoins(req, res) {
+  res.json({ success: true, data: { grant: await resumeGrant(req.params.id) } });
+}
+
+/** GET /admin/coins/grants — history */
+export async function coinGrants(req, res) {
+  res.json({ success: true, data: await listGrants(req.validatedQuery) });
+}
+
+/** GET /admin/coins/grants/:id/recipients — members a distribution paid */
+export async function coinGrantMembers(req, res) {
+  res.json({ success: true, data: await grantRecipients(req.params.id, req.validatedQuery) });
 }
 
 /** POST /admin/users/:id/premium — { days } */

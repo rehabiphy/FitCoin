@@ -15,13 +15,14 @@ export function periodStart(period, tzOffset) {
   return null;
 }
 
-/** Points = FIT earned (rewards + bonuses) during the period. */
+/** Points = FIT earned (rewards + bonuses) during the period. Coins given by an admin don't count. */
 function pointsMatch(start, userId) {
   return {
     ...(userId ? { user: new mongoose.Types.ObjectId(String(userId)) } : {}),
     type: { $in: ['earn', 'bonus'] },
     status: 'completed',
     amount: { $gt: 0 },
+    'meta.grant': { $exists: false },
     ...(start ? { activityDate: { $gte: start } } : {}),
   };
 }

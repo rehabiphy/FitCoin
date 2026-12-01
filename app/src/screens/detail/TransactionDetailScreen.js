@@ -56,7 +56,7 @@ export default function TransactionDetailScreen({ route, navigation }) {
         </View>
 
         <View style={styles.details}>
-          <Row label="Type" value={TYPE_LABEL[tx.type]} />
+          <Row label="Type" value={tx.gift ? 'Gift' : TYPE_LABEL[tx.type]} />
           {tx.subtitle ? <Row label="Details" value={tx.subtitle} /> : null}
           <Row label="Date" value={tx.date} />
           {tx.voucherCode ? <Row label="Voucher code" value={tx.voucherCode} /> : null}

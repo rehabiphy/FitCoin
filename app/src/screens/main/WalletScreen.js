@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { DeviceEventEmitter, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import Screen from '../../components/Screen';
 import Card from '../../components/Card';
@@ -17,6 +17,7 @@ import { useSteps } from '../../context/StepsContext';
 import useApi from '../../hooks/useApi';
 import { transactionsApi } from '../../api/engagementApi';
 import { txView } from '../../utils/format';
+import { PUSH_RECEIVED_EVENT } from '../../services/push';
 import { colors, gradients, radius, type, TOKEN } from '../../theme';
 import { MARKETPLACE_ENABLED } from '../../config';
 
@@ -69,6 +70,11 @@ export default function WalletScreen({ navigation }) {
     const [, txs] = await Promise.all([reloadWallet(), transactionsApi.list({ limit: 6, group: TX_GROUPS[filter] })]);
     return txs;
   }, [filter, reloadWallet]);
+  // Coins can arrive while this screen is open
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener(PUSH_RECEIVED_EVENT, () => reload());
+    return () => sub.remove();
+  }, [reload]);
   const list = (data?.items || []).map(txView);
 
   const actions = [

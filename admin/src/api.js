@@ -143,6 +143,9 @@ export function logout() {
   }
 }
 
+/** Query string without the empty values. */
+const query = params => new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null));
+
 export const api = {
   me: () => request('GET', '/auth/me'),
   overview: () => request('GET', '/admin/overview'),
@@ -156,10 +159,13 @@ export const api = {
     request('GET', `/admin/users?${new URLSearchParams({ q, premium, page, limit })}`),
   // Activity page: { total, active, inactive, active24h, inactive30d, newUsers, premium, inactiveAfterDays }
   activitySummary: () => request('GET', '/admin/activity/summary'),
-  activity: params => {
-    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null));
-    return request('GET', `/admin/activity?${qs}`);
-  },
+  activity: params => request('GET', `/admin/activity?${query(params)}`),
+  // Give coins
+  coinRecipients: params => request('GET', `/admin/coins/recipients?${query(params)}`),
+  giveCoins: body => request('POST', '/admin/coins/grants', body),
+  resumeCoins: id => request('POST', `/admin/coins/grants/${id}/resume`),
+  coinGrants: page => request('GET', `/admin/coins/grants?${query({ page })}`),
+  coinGrantMembers: (id, page) => request('GET', `/admin/coins/grants/${id}/recipients?${query({ page })}`),
   grantPremium: (id, days) => request('POST', `/admin/users/${id}/premium`, { days }),
   revokePremium: id => request('DELETE', `/admin/users/${id}/premium`),
   challenges: () => request('GET', '/admin/challenges'),

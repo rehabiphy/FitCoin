@@ -29,6 +29,8 @@ const transactionSchema = new mongoose.Schema(
 
 transactionSchema.index({ user: 1, createdAt: -1 });
 transactionSchema.index({ user: 1, activityDate: 1 });
+// Coins given from the admin panel (see coinGrant.service.js)
+transactionSchema.index({ 'meta.grant': 1 }, { sparse: true });
 
 transactionSchema.methods.toPublicJSON = function toPublicJSON() {
   return {
@@ -36,6 +38,7 @@ transactionSchema.methods.toPublicJSON = function toPublicJSON() {
     type: this.type,
     category: this.category,
     activity: this.meta?.activity || null,
+    gift: !!this.meta?.grant,
     reference: `FTX-${this._id.toString().slice(-10).toUpperCase()}`,
     amount: this.amount,
     title: this.title,

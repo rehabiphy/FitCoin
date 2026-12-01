@@ -54,21 +54,89 @@ export const usersQuerySchema = z.object({
 });
 
 // Admin Activity page. Sort names match ACTIVITY_SORTS in activity.admin.service.js
+const memberFilterShape = {
+  q: z.string().trim().max(80).optional(),
+  status: z.enum(['all', 'active', 'inactive']).default('all'),
+  // With status=inactive: not seen for at least this many days (never fewer than 7)
+  inactiveDays: z.coerce.number().int().min(1).max(3650).default(7),
+  plan: z.enum(['all', 'premium', 'free']).default('all'),
+  // Sign-up window, as ISO date-times (the panel sends the start/end of the admin's local days)
+  joinedFrom: z.coerce.date({ error: 'Invalid start date' }).optional(),
+  joinedTo: z.coerce.date({ error: 'Invalid end date' }).optional(),
+};
+const joinedInOrder = [
+  v => !v.joinedFrom || !v.joinedTo || v.joinedFrom <= v.joinedTo,
+  { error: 'Start date is after the end date', path: ['joinedTo'] },
+];
+const MEMBER_SORT = z.enum(['lastSeenDesc', 'lastSeenAsc', 'joinedDesc', 'joinedAsc', 'streakDesc']);
+
 export const activityQuerySchema = z
   .object({
-    q: z.string().trim().max(80).optional(),
-    status: z.enum(['all', 'active', 'inactive']).default('all'),
-    // With status=inactive: not seen for at least this many days (never fewer than 7)
-    inactiveDays: z.coerce.number().int().min(1).max(3650).default(7),
-    plan: z.enum(['all', 'premium', 'free']).default('all'),
-    // Sign-up window, as ISO date-times (the panel sends the start/end of the admin's local days)
-    joinedFrom: z.coerce.date({ error: 'Invalid start date' }).optional(),
-    joinedTo: z.coerce.date({ error: 'Invalid end date' }).optional(),
-    sort: z.enum(['lastSeenDesc', 'lastSeenAsc', 'joinedDesc', 'joinedAsc', 'streakDesc']).default('lastSeenDesc'),
+    ...memberFilterShape,
+    sort: MEMBER_SORT.default('lastSeenDesc'),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(25),
   })
-  .refine(v => !v.joinedFrom || !v.joinedTo || v.joinedFrom <= v.joinedTo, { error: 'Start date is after the end date', path: ['joinedTo'] });
+  .refine(...joinedInOrder);
+
+/* ---------- give coins ---------- */
+
+const recipientFilterShape = {
+  ...memberFilterShape,
+  minStreak: z.coerce.number().int().min(0).max(100000).optional(),
+  maxStreak: z.coerce.number().int().min(0).max(100000).optional(),
+  minBalance: z.coerce.number().min(0).max(1e9).optional(),
+  maxBalance: z.coerce.number().min(0).max(1e9).optional(),
+  // Whether an admin has given this member coins before
+  gifts: z.enum(['any', 'never', 'received']).default('any'),
+};
+const inOrder = (min, max, error) => [v => v[min] === undefined || v[max] === undefined || v[min] <= v[max], { error, path: [max] }];
+const streakInOrder = inOrder('minStreak', 'maxStreak', 'Lowest streak is above the highest');
+const balanceInOrder = inOrder('minBalance', 'maxBalance', 'Lowest balance is above the highest');
+
+export const recipientsQuerySchema = z
+  .object({
+    ...recipientFilterShape,
+    sort: MEMBER_SORT.default('lastSeenDesc'),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(25),
+  })
+  .refine(...joinedInOrder)
+  .refine(...streakInOrder)
+  .refine(...balanceInOrder);
+
+// Ids picked one by one; the JSON body limit is 10kb. Bigger groups are sent as filters.
+export const MAX_PICKED = 300;
+const pickedIds = z.array(z.string().regex(/^[a-f0-9]{24}$/i, { error: 'Invalid member' })).max(MAX_PICKED, {
+  error: `Pick at most ${MAX_PICKED} members one by one`,
+});
+
+export const coinGrantSchema = z
+  .object({
+    requestId: z.string().regex(/^[A-Za-z0-9-]{16,64}$/, { error: 'Invalid request id' }),
+    amount: z
+      .number({ error: 'Enter how many coins to give' })
+      .min(0.01, { error: 'Enter at least 0.01' })
+      .max(100000, { error: 'At most 1,00,000 coins per member' })
+      .refine(n => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, { error: 'Use at most 2 decimals' }),
+    title: z.string({ error: 'Title is required' }).trim().min(3, { error: 'Title is too short' }).max(60),
+    message: z.string().trim().max(160).default(''),
+    notify: z.boolean().default(true),
+    // Either the picked members…
+    userIds: pickedIds.min(1, { error: 'Select at least one member' }).transform(ids => [...new Set(ids)]).optional(),
+    // …or everyone who matches these filters, minus the ones left out
+    filters: z.object(recipientFilterShape).refine(...joinedInOrder).refine(...streakInOrder).refine(...balanceInOrder).optional(),
+    excludeIds: pickedIds.default([]),
+    expectedCount: z.number().int().min(1),
+  })
+  .refine(g => !!g.userIds !== !!g.filters, { error: 'Select members or use filters', path: ['userIds'] });
+
+export const grantsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+export const grantIdParam = z.string().regex(/^[a-f0-9]{24}$/i, { error: 'Distribution not found' });
 
 export const grantPremiumSchema = z.object({
   days: z.number().int().min(1).max(3650),

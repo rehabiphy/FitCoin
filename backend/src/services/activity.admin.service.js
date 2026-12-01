@@ -48,7 +48,9 @@ export async function activitySummary() {
   };
 }
 
-const SORTS = {
+export const MEMBER_FIELDS = 'name email phone role premiumUntil currentStreak referredBy createdAt lastLoginAt lastSeenAt';
+
+export const MEMBER_SORTS = {
   lastSeenDesc: { lastSeenAt: -1, _id: -1 },
   lastSeenAsc: { lastSeenAt: 1, _id: 1 },
   joinedDesc: { createdAt: -1, _id: -1 },
@@ -56,7 +58,7 @@ const SORTS = {
   streakDesc: { currentStreak: -1, lastSeenAt: -1 },
 };
 
-function activityRow(u, now) {
+export function memberRow(u, now) {
   const seen = u.lastSeenAt ? new Date(u.lastSeenAt) : null;
   const daysAway = seen ? Math.floor((now - seen) / DAY) : null;
   return {
@@ -77,12 +79,11 @@ function activityRow(u, now) {
 }
 
 /**
- * Members list for the Activity page.
+ * Member filters shared by the Activity and Give coins pages, as a list of conditions to $and.
  * status: all | active | inactive (inactive = not seen for `inactiveDays`, at least INACTIVE_AFTER_DAYS)
  * plan: all | premium | free; joinedFrom / joinedTo: sign-up window; q: name, email, phone or referral code
  */
-export async function listActivity({ q, status, inactiveDays, plan, joinedFrom, joinedTo, sort, page, limit }) {
-  const now = new Date();
+export function memberConditions({ q, status, inactiveDays, plan, joinedFrom, joinedTo }, now) {
   const and = [];
   if (q) {
     const re = new RegExp(escapeRegex(q), 'i');
@@ -101,17 +102,24 @@ export async function listActivity({ q, status, inactiveDays, plan, joinedFrom, 
   if (joinedFrom || joinedTo) {
     and.push({ createdAt: trusted({ ...(joinedFrom ? { $gte: joinedFrom } : {}), ...(joinedTo ? { $lte: joinedTo } : {}) }) });
   }
+  return and;
+}
+
+/** Members list for the Activity page. */
+export async function listActivity({ sort, page, limit, ...filters }) {
+  const now = new Date();
+  const and = memberConditions(filters, now);
   const filter = and.length ? { $and: trusted(and) } : {};
   const [items, total] = await Promise.all([
     User.find(filter)
-      .sort(SORTS[sort])
+      .sort(MEMBER_SORTS[sort])
       .skip((page - 1) * limit)
       .limit(limit)
-      .select('name email phone role premiumUntil currentStreak referredBy createdAt lastLoginAt lastSeenAt')
+      .select(MEMBER_FIELDS)
       .lean(),
     User.countDocuments(filter),
   ]);
-  return { items: items.map(u => activityRow(u, now)), page, limit, total, hasMore: page * limit < total };
+  return { items: items.map(u => memberRow(u, now)), page, limit, total, hasMore: page * limit < total };
 }
 
-export const ACTIVITY_SORTS = Object.keys(SORTS);
+export const ACTIVITY_SORTS = Object.keys(MEMBER_SORTS);
