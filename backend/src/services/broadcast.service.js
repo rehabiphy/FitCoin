@@ -16,7 +16,8 @@ function audienceFilter(audience) {
     return { premiumUntil: trusted({ $gt: now }) };
   }
   if (audience === 'free') {
-    return { $or: trusted([{ premiumUntil: { $exists: false } }, { premiumUntil: null }, { premiumUntil: { $lte: now } }]) };
+    // sanitizeFilter looks inside $or lists, so each operator object is trusted too
+    return { $or: trusted([{ premiumUntil: trusted({ $exists: false }) }, { premiumUntil: null }, { premiumUntil: trusted({ $lte: now }) }]) };
   }
   return {};
 }
