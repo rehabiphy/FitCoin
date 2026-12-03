@@ -8,6 +8,7 @@ import Halving from './pages/Halving.jsx';
 import Challenges from './pages/Challenges.jsx';
 import Members from './pages/Members.jsx';
 import GiveCoins from './pages/GiveCoins.jsx';
+import CoinsIssued from './pages/CoinsIssued.jsx';
 import Activity from './pages/Activity.jsx';
 import Notifications from './pages/Notifications.jsx';
 import AppVersion from './pages/AppVersion.jsx';
@@ -21,12 +22,20 @@ const PAGES = [
   { id: 'halving', label: 'Halving', icon: '½' },
   { id: 'premium', label: 'Premium', icon: '♛' },
   { id: 'giveCoins', label: 'Give coins', icon: '✦' },
+  { id: 'coinsIssued', label: 'Coins issued', icon: '¤' },
   { id: 'activity', label: 'Activity', icon: '◷' },
   { id: 'members', label: 'Members', icon: '☺' },
   { id: 'notifications', label: 'Notifications', icon: '✉' },
   { id: 'banners', label: 'App banners', icon: '▭' },
   { id: 'appVersion', label: 'App version', icon: '↻' },
 ];
+
+const PAGE_IDS = new Set(PAGES.map(p => p.id));
+// The open page lives in the address (#coinsIssued), so a reload reopens it and Back/Forward move between pages
+const pageFromHash = () => {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  return PAGE_IDS.has(id) ? id : 'overview';
+};
 
 function Toast({ toast }) {
   if (!toast) {
@@ -37,7 +46,7 @@ function Toast({ toast }) {
 
 export default function App() {
   const [user, setUser] = useState(() => getSession()?.user || null);
-  const [page, setPage] = useState('overview');
+  const [page, setPageState] = useState(pageFromHash);
   const [configData, setConfigData] = useState(null); // { config, defaults, habits, meta }
   const [configError, setConfigError] = useState(null);
   const [toast, setToast] = useState(null);
@@ -48,6 +57,19 @@ export default function App() {
     setToast({ text, ok });
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 3500);
+  }, []);
+
+  const setPage = useCallback(id => {
+    setPageState(id);
+    if (window.location.hash.slice(1) !== id) {
+      window.location.hash = id;
+    }
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => setPageState(pageFromHash());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   useEffect(() => {
@@ -152,6 +174,7 @@ export default function App() {
         {page === 'halving' && <Halving {...shared} />}
         {page === 'premium' && <Premium {...shared} />}
         {page === 'giveCoins' && <GiveCoins notify={notify} />}
+        {page === 'coinsIssued' && <CoinsIssued goTo={setPage} />}
         {page === 'activity' && <Activity />}
         {page === 'members' && <Members {...shared} />}
         {page === 'notifications' && <Notifications {...shared} />}

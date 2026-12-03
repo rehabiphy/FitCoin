@@ -99,6 +99,8 @@ src/
 | POST   | `/admin/coins/grants` | Admin | `requestId, amount, title, message?, notify, userIds` or `filters + excludeIds`, `expectedCount` — give coins; same `requestId` never pays twice |
 | POST   | `/admin/coins/grants/:id/resume` | Admin | finish a distribution that was cut off |
 | GET    | `/admin/coins/grants` | Admin | distribution history; `/:id/recipients` lists who was paid |
+| GET    | `/admin/coins/summary` | Admin | `from?, to?` — coins issued by source (admin gifts included), held in wallets now, and given by each admin |
+| GET    | `/admin/coins/credits` | Admin | `from?, to?, source = steps, habits, streak, challenge, referral, admin, other, q?, page, limit` — every coin credit, newest first |
 | POST   | `/admin/users/:id/premium` | Admin | `days` — give or extend premium               |
 | DELETE | `/admin/users/:id/premium` | Admin | end premium now                               |
 

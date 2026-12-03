@@ -7,6 +7,7 @@ import { grantPremium, revokePremium } from '../services/premium.service.js';
 import { getOverview, listUsers, toUserRow } from '../services/admin.service.js';
 import { activitySummary, listActivity } from '../services/activity.admin.service.js';
 import { createGrant, grantRecipients, listGrants, listRecipients, resumeGrant } from '../services/coinGrant.service.js';
+import { coinSummary, listCoinCredits } from '../services/coinLedger.admin.service.js';
 import { broadcast, broadcastInfo } from '../services/broadcast.service.js';
 import {
   challengeOptions,
@@ -135,6 +136,16 @@ export async function coinGrants(req, res) {
 /** GET /admin/coins/grants/:id/recipients — members a distribution paid */
 export async function coinGrantMembers(req, res) {
   res.json({ success: true, data: await grantRecipients(req.params.id, req.validatedQuery) });
+}
+
+/** GET /admin/coins/summary?from=&to= — coins issued by source, spent, held, and given by each admin */
+export async function coinsSummary(req, res) {
+  res.json({ success: true, data: await coinSummary(req.validatedQuery) });
+}
+
+/** GET /admin/coins/credits?from=&to=&source=&q=&page=&limit= — every coin credit, newest first */
+export async function coinCredits(req, res) {
+  res.json({ success: true, data: await listCoinCredits(req.validatedQuery) });
 }
 
 /** POST /admin/users/:id/premium — { days } */

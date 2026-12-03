@@ -21,6 +21,8 @@ import {
   grantIdParam,
   grantsQuerySchema,
   recipientsQuerySchema,
+  coinSummaryQuerySchema,
+  coinCreditsQuerySchema,
 } from '../validators/admin.validator.js';
 
 const router = Router();
@@ -42,6 +44,9 @@ router.get('/coins/grants', validateQuery(grantsQuerySchema), admin.coinGrants);
 router.post('/coins/grants', validate(coinGrantSchema), admin.giveCoins);
 router.post('/coins/grants/:id/resume', validateParam('id', grantIdParam), admin.resumeCoins);
 router.get('/coins/grants/:id/recipients', validateParam('id', grantIdParam), validateQuery(grantsQuerySchema), admin.coinGrantMembers);
+// Coins issued: every credit in the ledger, by source (admin gifts included)
+router.get('/coins/summary', validateQuery(coinSummaryQuerySchema), admin.coinsSummary);
+router.get('/coins/credits', validateQuery(coinCreditsQuerySchema), admin.coinCredits);
 router.get('/users', validateQuery(usersQuerySchema), admin.users);
 router.post('/users/:id/premium', validateParam('id', idParam), validate(grantPremiumSchema), admin.grant);
 router.delete('/users/:id/premium', validateParam('id', idParam), admin.revoke);

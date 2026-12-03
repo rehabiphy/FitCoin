@@ -166,6 +166,10 @@ export const api = {
   resumeCoins: id => request('POST', `/admin/coins/grants/${id}/resume`),
   coinGrants: page => request('GET', `/admin/coins/grants?${query({ page })}`),
   coinGrantMembers: (id, page) => request('GET', `/admin/coins/grants/${id}/recipients?${query({ page })}`),
+  // Coins issued: { issued, byAdmins, byApp, sources, inWallets, admins } for a period ({ from, to })
+  coinSummary: params => request('GET', `/admin/coins/summary?${query(params)}`),
+  // Every coin credit, newest first ({ from, to, source, q, page })
+  coinCredits: params => request('GET', `/admin/coins/credits?${query(params)}`),
   grantPremium: (id, days) => request('POST', `/admin/users/${id}/premium`, { days }),
   revokePremium: id => request('DELETE', `/admin/users/${id}/premium`),
   challenges: () => request('GET', '/admin/challenges'),

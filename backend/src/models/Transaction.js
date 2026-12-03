@@ -29,6 +29,8 @@ const transactionSchema = new mongoose.Schema(
 
 transactionSchema.index({ user: 1, createdAt: -1 });
 transactionSchema.index({ user: 1, activityDate: 1 });
+// Admin "Coins issued" list, newest first across all members
+transactionSchema.index({ createdAt: -1 });
 // Coins given from the admin panel (see coinGrant.service.js)
 transactionSchema.index({ 'meta.grant': 1 }, { sparse: true });
 

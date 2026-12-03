@@ -3,6 +3,7 @@ import { ACTIVITIES, ACTIVITY_IDS } from '../config/activities.js';
 import { CHALLENGE_ICONS, GOAL_TYPES, GOAL_TYPE_IDS, PERIODS } from '../config/challenges.js';
 import { daysBetween } from '../utils/dates.js';
 import { HABIT_GROUPS, HABIT_GROUP_IDS } from '../config/rewards.js';
+import { COIN_SOURCE_IDS } from '../services/coinLedger.admin.service.js';
 
 const coins = (max = 10000) => z.number({ error: 'Enter a number' }).min(0, { error: 'Can’t be negative' }).max(max);
 
@@ -135,6 +136,27 @@ export const grantsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });
+
+/* ---------- coins issued ---------- */
+
+// Period as ISO date-times (the panel sends the start/end of the admin's local days); none = all time
+const coinPeriodShape = {
+  from: z.coerce.date({ error: 'Invalid start date' }).optional(),
+  to: z.coerce.date({ error: 'Invalid end date' }).optional(),
+};
+const periodInOrder = [v => !v.from || !v.to || v.from <= v.to, { error: 'Start date is after the end date', path: ['to'] }];
+
+export const coinSummaryQuerySchema = z.object(coinPeriodShape).refine(...periodInOrder);
+
+export const coinCreditsQuerySchema = z
+  .object({
+    ...coinPeriodShape,
+    source: z.enum(COIN_SOURCE_IDS).optional(),
+    q: z.string().trim().max(80).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(25),
+  })
+  .refine(...periodInOrder);
 
 export const grantIdParam = z.string().regex(/^[a-f0-9]{24}$/i, { error: 'Distribution not found' });
 

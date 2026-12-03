@@ -184,6 +184,12 @@ textarea {
   margin-top: 16px;
 }
 
+/* Cards side by side in a grid line up; the gap spaces them */
+.stats > .card + .card,
+.grid-2 > .card + .card {
+  margin-top: 0;
+}
+
 .card-head {
   display: flex;
   justify-content: space-between;
